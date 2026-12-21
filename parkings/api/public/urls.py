@@ -10,6 +10,7 @@ from .event_area_total_statistics import (
     PublicAPIEventAreaTotalStatisticsViewSet)
 from .parking_area import PublicAPIParkingAreaViewSet
 from .parking_area_statistics import PublicAPIParkingAreaStatisticsViewSet
+from .zones import PublicAPIPaymentZoneViewSet, PublicAPIPermitAreaViewSet
 
 
 class PublicApiRootView(APIRootView):
@@ -42,6 +43,12 @@ router.register(
 router.register(
     r'parking_area_statistics',
     PublicAPIParkingAreaStatisticsViewSet, basename='parkingareastatistics')
+router.register(
+    r'payment_zone',
+    PublicAPIPaymentZoneViewSet, basename='paymentzone')
+router.register(
+    r'permit_area',
+    PublicAPIPermitAreaViewSet, basename='permitarea')
 
 app_name = 'public'
 urlpatterns = [

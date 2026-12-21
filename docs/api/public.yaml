@@ -225,6 +225,142 @@ paths:
         404:
           $ref: '#/responses/NotFound'
 
+  /payment_zone/:
+    get:
+      tags:
+        - payment_zone
+      summary: Get a list of payment zones
+      description: |
+        Fetch info about payment zones as GeoJSON feature collection. Includes
+        payment zones of all enforcement domains.
+      externalDocs:
+        url: http://geojson.org/geojson-spec.html#feature-collection-objects
+      parameters:
+        - name: page
+          in: query
+          type: integer
+          description: Pagination page number
+        - name: page_size
+          in: query
+          type: integer
+          description: Pagination page size
+        - name: in_bbox
+          in: query
+          type: string
+          description: |
+            Only return payment zones that overlap with the given WGS84
+            bounding box (min_lon,min_lat,max_lon,max_lat)
+      responses:
+        200:
+          description: An array of payment zones with metadata information
+          schema:
+            type: object
+            properties:
+              count:
+                type: integer
+                description: Total number of returned objects
+              next:
+                type: string
+                description: Next page URL
+              previous:
+                type: string
+                description: Previous page URL
+              features:
+                type: array
+                items:
+                  $ref: '#/definitions/PaymentZone'
+
+  /payment_zone/{payment_zone_id}/:
+    get:
+      tags:
+        - payment_zone
+      summary: Get a payment zone by its ID
+      description: |
+        Fetch info about a payment zone as GeoJSON feature.
+      externalDocs:
+        url: http://geojson.org/geojson-spec.html#feature-objects
+      parameters:
+        - name: payment_zone_id
+          in: path
+          required: true
+          description: ID of the payment zone to fetch
+          type: integer
+      responses:
+        200:
+          description: The requested payment zone
+          schema:
+            $ref: '#/definitions/PaymentZone'
+        404:
+          $ref: '#/responses/NotFound'
+
+  /permit_area/:
+    get:
+      tags:
+        - permit_area
+      summary: Get a list of permit areas
+      description: |
+        Fetch info about permit areas as GeoJSON feature collection. Includes
+        permit areas of all enforcement domains.
+      externalDocs:
+        url: http://geojson.org/geojson-spec.html#feature-collection-objects
+      parameters:
+        - name: page
+          in: query
+          type: integer
+          description: Pagination page number
+        - name: page_size
+          in: query
+          type: integer
+          description: Pagination page size
+        - name: in_bbox
+          in: query
+          type: string
+          description: |
+            Only return permit areas that overlap with the given WGS84
+            bounding box (min_lon,min_lat,max_lon,max_lat)
+      responses:
+        200:
+          description: An array of permit areas with metadata information
+          schema:
+            type: object
+            properties:
+              count:
+                type: integer
+                description: Total number of returned objects
+              next:
+                type: string
+                description: Next page URL
+              previous:
+                type: string
+                description: Previous page URL
+              features:
+                type: array
+                items:
+                  $ref: '#/definitions/PermitArea'
+
+  /permit_area/{permit_area_id}/:
+    get:
+      tags:
+        - permit_area
+      summary: Get a permit area by its ID
+      description: |
+        Fetch info about a permit area as GeoJSON feature.
+      externalDocs:
+        url: http://geojson.org/geojson-spec.html#feature-objects
+      parameters:
+        - name: permit_area_id
+          in: path
+          required: true
+          description: ID of the permit area to fetch
+          type: integer
+      responses:
+        200:
+          description: The requested permit area
+          schema:
+            $ref: '#/definitions/PermitArea'
+        404:
+          $ref: '#/responses/NotFound'
+
   /parking_area_statistics/:
     get:
       tags:
@@ -776,6 +912,69 @@ definitions:
           5
         ]
 
+
+  PaymentZone:
+    description: A payment zone
+    type: object
+    properties:
+      id:
+        type: integer
+      type:
+        type: string
+        enum: [Feature]
+      geometry:
+        type: object
+        description: GeoJSON MultiPolygon in WGS84 (EPSG:4326)
+      properties:
+        type: object
+        properties:
+          code:
+            type: string
+          number:
+            type: integer
+          name:
+            type: string
+    example:
+      id: 1
+      type: Feature
+      geometry:
+        type: MultiPolygon
+        coordinates:
+          [[[[22.2666, 60.4518], [22.268, 60.4518], [22.268, 60.4527], [22.2666, 60.4518]]]]
+      properties:
+        code: '1'
+        number: 1
+        name: Maksuvyöhyke 1
+
+  PermitArea:
+    description: A permit parking area
+    type: object
+    properties:
+      id:
+        type: integer
+      type:
+        type: string
+        enum: [Feature]
+      geometry:
+        type: object
+        description: GeoJSON MultiPolygon in WGS84 (EPSG:4326)
+      properties:
+        type: object
+        properties:
+          identifier:
+            type: string
+          name:
+            type: string
+    example:
+      id: 1
+      type: Feature
+      geometry:
+        type: MultiPolygon
+        coordinates:
+          [[[[22.2666, 60.4518], [22.268, 60.4518], [22.268, 60.4527], [22.2666, 60.4518]]]]
+      properties:
+        identifier: D
+        name: Lupapysäköintialue D
 
   ParkingAreaStatistics:
     description: |
