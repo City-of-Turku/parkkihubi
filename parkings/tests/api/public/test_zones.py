@@ -18,14 +18,17 @@ GEOM = MultiPolygon(Polygon(
 def test_payment_zone_and_permit_area_lists(api_client):
     domain = EnforcementDomain.get_default_domain()
     PaymentZone.objects.create(
-        domain=domain, code='1', number=1, name='Zone 1', geom=GEOM)
+        domain=domain, code='1', number=1, name='Zone 1', geom=GEOM,
+        extra={'maksuvyohykehinta': '0,6 €/h'})
     PermitArea.objects.create(
         domain=domain, identifier='A', name='Area A', geom=GEOM)
 
     zones = get(api_client, zone_url)
     assert zones['count'] == 1
     feature = zones['features'][0]
-    assert feature['properties'] == {'code': '1', 'number': 1, 'name': 'Zone 1'}
+    assert feature['properties'] == {
+        'code': '1', 'number': 1, 'name': 'Zone 1',
+        'extra': {'maksuvyohykehinta': '0,6 €/h'}}
     assert feature['geometry']['type'] == 'MultiPolygon'
     lon, lat = feature['geometry']['coordinates'][0][0][0]
     assert 24 < lon < 25 and 60 < lat < 61

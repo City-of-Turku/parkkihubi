@@ -214,7 +214,8 @@ class TurkuWfsAreaImporter:
                     'Payment zone with bad number: {!r}'.format(number))
             if number in zones:
                 raise WfsImportError('Duplicate payment zone: ' + number)
-            zones[number] = geom
+            extra = {k: v for k, v in props.items() if v}
+            zones[number] = (geom, extra)
         return zones
 
     def _read_permit_areas(self):
@@ -231,7 +232,7 @@ class TurkuWfsAreaImporter:
         return areas
 
     def _save_payment_zones(self, domain, zones):
-        for number, geom in zones.items():
+        for number, (geom, extra) in zones.items():
             # Name is only set for new zones, to preserve manual edits
             zone = PaymentZone.objects.filter(domain=domain, code=number).first()
             created = zone is None
@@ -240,6 +241,7 @@ class TurkuWfsAreaImporter:
                     domain=domain, code=number, name='Maksuvyöhyke ' + number)
             zone.number = int(number)
             zone.geom = geom
+            zone.extra = extra
             zone.save()
             logger.info('%s payment zone %s', 'Created' if created else 'Updated', number)
         missing = PaymentZone.objects.filter(domain=domain).exclude(

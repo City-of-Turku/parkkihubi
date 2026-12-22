@@ -74,7 +74,10 @@ def test_import_is_repeatable(wfs):
     area = PermitArea.objects.get(identifier='D')
     assert area.name == 'Lupapysäköintialue D'
     assert area.domain.code == EnforcementDomain.get_default_domain_code()
-    assert PaymentZone.objects.get(code='2').number == 2
+    zone = PaymentZone.objects.get(code='3')
+    assert zone.number == 2 + 1
+    assert zone.extra['maksuvyohykehinta'] == '0,6 €/h'
+    assert zone.extra['maksullisuus_arki'] == '9-18'
 
 
 @pytest.mark.django_db

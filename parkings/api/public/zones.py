@@ -22,7 +22,7 @@ class WGS84Serializer(GeoFeatureModelSerializer):
 class PaymentZoneSerializer(WGS84Serializer):
     class Meta(WGS84Serializer.Meta):
         model = PaymentZone
-        fields = ('id', 'code', 'number', 'name')
+        fields = ('id', 'code', 'number', 'name', 'extra')
 
 
 class PermitAreaSerializer(WGS84Serializer):

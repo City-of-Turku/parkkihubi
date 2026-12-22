@@ -934,6 +934,14 @@ definitions:
             type: integer
           name:
             type: string
+          extra:
+            type: object
+            description: |
+              Attributes of the source system. Currently (Turku WFS) may
+              include `maksuvyohykehinta` (price), `maksullisuus_arki`,
+              `maksullisuus_lauantai`, `maksullisuus_sunnuntai` (charging
+              times), `Lisatieto`, `paatosdiaari` and `paatospykala`.
+              Empty values are omitted.
     example:
       id: 1
       type: Feature
@@ -945,6 +953,10 @@ definitions:
         code: '1'
         number: 1
         name: Maksuvyöhyke 1
+        extra:
+          maksuvyohyke: '1'
+          maksuvyohykehinta: 3,0 €/h
+          maksullisuus_arki: 9-18
 
   PermitArea:
     description: A permit parking area
