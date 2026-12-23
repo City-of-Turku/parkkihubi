@@ -154,6 +154,38 @@ To import permit areas from geojson run:
 
     python manage.py import_geojson_permit_areas --domain=HKI <GEOJSON_FILE_PATH>
 
+### Turku WFS importer
+
+Payment zones (`GIS:Pysakoinnin_maksuvyohykkeet`) and permit areas
+(`GIS:Lupapysakointialueet`) are imported from Turku's public Tekla Xcity WFS
+(`https://turku.asiointi.fi/teklaogcweb/wfs.ashx`, WFS 1.0.0, EPSG:3877
+converted to EPSG:3879):
+
+    python manage.py import_turku_wfs_areas [--domain=TKU] [--url=URL] [--timeout=60]
+        [--skip-payment-zones] [--skip-permit-areas]
+
+The import is repeatable: rows are matched by zone number / permit area
+identifier within the domain and updated (names of existing rows and permit
+area users are kept). It never deletes anything, since the WFS has no deletion
+markers and permits reference permit areas; rows missing from the source are
+only logged as warnings. All layers are downloaded and validated before
+anything is written, in a single transaction, so an error response, empty
+result, bad CRS/geometry or duplicate identifier leaves the database unchanged.
+A database advisory lock makes overlapping runs skip instead of running twice.
+
+`GIS:Lupapysakointipaikat` (line geometries without identifiers) is *not*
+imported and nothing is written to `ParkingArea`; the public API
+(`parking_area`, `parking_area_statistics`) therefore does not change.
+
+Monthly Azure job: `azure-import-turku-areas.sh` is a WebJob helper like the
+archive scripts. Add it as a triggered WebJob with schedule `0 0 3 1 * *`
+(03:00 UTC on the 1st) on the primary API web app only, not the replica. The
+web apps run a single instance (`numberOfWorkers: 1`), and the advisory lock
+covers overlapping runs. Failures exit non-zero (the WebJob run is marked
+failed, visible in the WebJob logs) and are also sent to Sentry when
+`SENTRY_DSN` is set. No extra settings are needed; the WFS is public and
+`DATABASE_URL` comes from the web app settings.
+
 ### Starting a development server
 
 With VSCode environment, you can start development server from debug side-bar. You

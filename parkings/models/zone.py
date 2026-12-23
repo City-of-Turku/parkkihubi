@@ -16,6 +16,9 @@ class PaymentZone(TimestampedModelMixin):
     name = models.CharField(max_length=40, verbose_name=_('name'))
     geom = gis_models.MultiPolygonField(
         srid=GK25FIN_SRID, verbose_name=_('geometry'))
+    extra = models.JSONField(
+        default=dict, blank=True, verbose_name=_('extra data'),
+        help_text=_('Source system attributes, e.g. fees and charging times'))
 
     class Meta:
         unique_together = [('domain', 'code')]
