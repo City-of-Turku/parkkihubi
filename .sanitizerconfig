@@ -218,6 +218,7 @@ strategy:
     code: null
     created_at: null
     domain_id: null
+    extra: null
     geom: null
     id: null
     modified_at: null
